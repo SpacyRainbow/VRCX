@@ -165,7 +165,16 @@ namespace VRCX
                 if (enabled)
                 {
                     var path = Application.ExecutablePath;
-                    key.SetValue("VRCX", $"\"{path}\" --startup");
+                    var command = $"\"{path}\" --startup";
+
+                    // carry a custom --config over to the startup entry, otherwise the
+                    // autostarted instance falls back to %AppData%\VRCX instead of the
+                    // directory the app is actually being run with
+                    var configDirectory = StartupArgs.LaunchArguments.ConfigDirectory;
+                    if (!string.IsNullOrEmpty(configDirectory))
+                        command += $" --config=\"{configDirectory}\"";
+
+                    key.SetValue("VRCX", command);
                 }
                 else
                 {
