@@ -10,12 +10,22 @@ import { useWorldStore } from '../stores/world';
 import { rebuildFavoriteSearchIndex } from './searchIndexCoordinator';
 import { applyWorld } from './worldCoordinator';
 import { runUpdateFriendFlow } from './friendPresenceCoordinator';
-import { avatarRequest, favoriteRequest, queryRequest } from '../api';
+import {
+    avatarRequest,
+    favoriteRequest,
+    queryRequest,
+    userRequest
+} from '../api';
+import { useNotificationStore } from '../stores/notification';
+import { useSharedFeedStore } from '../stores/sharedFeed';
 import { database } from '../services/database';
 import { i18n } from '../plugins/i18n';
 import { processBulk } from '../services/request';
 import { watchState } from '../services/watchState';
 import { compareByName, createDefaultFavoriteCachedRef, removeFromArray, replaceReactiveObject } from '../shared/utils';
+
+// Set once local favorites (and their stored display names) have loaded.
+let displayNameTableReady = false;
 
 // --- handleFavorite / handleFavoriteAtDelete / handleFavoriteAdd ---
 
@@ -1054,7 +1064,14 @@ export function removeLocalFriendFavorite(userId, group) {
         }
     }
     database.removeFriendFromLocalFavorites(userId, group);
-    if (favoriteStore.favoriteDialog.visible && favoriteStore.favoriteDialog.objectId === userId) {
+    if (!favoriteStore.isInAnyLocalFriendGroup(userId)) {
+        favoriteStore.localFavoriteDisplayNames.delete(userId);
+        database.removeLocalFavoriteDisplayName(userId);
+    }
+    if (
+        favoriteStore.favoriteDialog.visible &&
+        favoriteStore.favoriteDialog.objectId === userId
+    ) {
         favoriteStore.updateFavoriteDialog(userId);
     }
     const userDialog = userStore.userDialog;
@@ -1085,6 +1102,9 @@ export async function getLocalFriendFavorites() {
     const favoriteStore = useFavoriteStore();
     const friendStore = useFriendStore();
 
+    await database.initFavoriteDisplayNameTable();
+    displayNameTableReady = true;
+
     const localFavorites = Object.create(null);
 
     const favorites = await database.getFriendFavorites();
@@ -1102,6 +1122,111 @@ export async function getLocalFriendFavorites() {
 
     replaceReactiveObject(favoriteStore.localFriendFavorites, localFavorites);
     friendStore.updateLocalFavoriteFriends();
+
+    const storedNames = await database.getLocalFavoriteDisplayNames();
+    favoriteStore.localFavoriteDisplayNames.clear();
+    for (const [userId, displayName] of storedNames) {
+        favoriteStore.localFavoriteDisplayNames.set(userId, displayName);
+    }
+
+    refreshLocalFavoriteUsers();
+}
+
+/**
+ * Fetch profile data for local favorites missing from cachedUsers.
+ *
+ * Friends arrive with the friend list at login, but local favorites can be
+ * non-friends — nothing else fetches them, so the favorites list falls back to
+ * rendering their raw user id. Fetching also gives us a current display name to
+ * compare against the stored one, which is the only way to notice a non-friend
+ * renaming (there is no friend websocket for them).
+ *
+ * Sequential with a delay: this runs at startup and the list is unbounded.
+ * @returns {Promise<void>}
+ */
+export async function refreshLocalFavoriteUsers() {
+    const favoriteStore = useFavoriteStore();
+    const userStore = useUserStore();
+
+    const seen = new Set();
+    for (const group in favoriteStore.localFriendFavorites) {
+        const userIds = favoriteStore.localFriendFavorites[group];
+        if (!userIds) {
+            continue;
+        }
+        for (const userId of userIds) {
+            seen.add(userId);
+        }
+    }
+
+    for (const userId of seen) {
+        const cached = userStore.cachedUsers.get(userId);
+        if (cached) {
+            // Already have fresh data — reconcile without spending a request.
+            checkLocalFavoriteDisplayName(userId, cached.displayName);
+            continue;
+        }
+        try {
+            await userRequest.getUser({ userId });
+        } catch (err) {
+            console.error('Failed to fetch local favorite', userId, err);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+}
+
+/**
+ * Compare a freshly seen display name against the stored one, recording it and
+ * raising a notification when it has changed.
+ * @param {string} userId
+ * @param {string} displayName
+ * @returns {void}
+ */
+export function checkLocalFavoriteDisplayName(userId, displayName) {
+    const favoriteStore = useFavoriteStore();
+    const friendStore = useFriendStore();
+
+    if (!userId || !displayName) {
+        return;
+    }
+    if (!displayNameTableReady) {
+        // Favorites (and their stored names) have not loaded yet — writing now
+        // would hit a missing table, and comparing would give a false "changed".
+        return;
+    }
+    if (!friendStore.localFavoriteFriends.has(userId)) {
+        return;
+    }
+    const previousDisplayName =
+        favoriteStore.localFavoriteDisplayNames.get(userId);
+    if (previousDisplayName === displayName) {
+        return;
+    }
+
+    favoriteStore.localFavoriteDisplayNames.set(userId, displayName);
+    database.setLocalFavoriteDisplayName(userId, displayName);
+
+    if (!previousDisplayName) {
+        // First time we have seen them; nothing to compare against.
+        return;
+    }
+    if (friendStore.friends.has(userId)) {
+        // Friends already get a DisplayName entry from the friend websocket.
+        return;
+    }
+
+    const notificationStore = useNotificationStore();
+    const sharedFeedStore = useSharedFeedStore();
+    const entry = {
+        created_at: new Date().toJSON(),
+        type: 'DisplayName',
+        userId,
+        displayName,
+        previousDisplayName,
+        friendNumber: 0
+    };
+    notificationStore.queueFriendLogNoty(entry);
+    sharedFeedStore.addEntry(entry);
 }
 
 /**

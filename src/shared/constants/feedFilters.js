@@ -10,6 +10,10 @@ const getOptions = (optionTypes) => {
             label: 'Friends',
             textKey: 'dialog.shared_feed_filters.friends'
         },
+        FriendsAndVIP: {
+            label: 'Friends+Favs',
+            textKey: 'dialog.shared_feed_filters.friends_and_favorite'
+        },
         Everyone: {
             label: 'Everyone',
             textKey: 'dialog.shared_feed_filters.everyone'
@@ -23,62 +27,74 @@ function feedFiltersOptions() {
         {
             key: 'OnPlayerJoining',
             name: 'OnPlayerJoining',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'OnPlayerJoined',
             name: 'OnPlayerJoined',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'OnPlayerLeft',
             name: 'OnPlayerLeft',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'Online',
             name: 'Online',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'Offline',
             name: 'Offline',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'GPS',
             name: 'GPS',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'Status',
             name: 'Status',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'invite',
             name: 'Invite',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'requestInvite',
             name: 'Request Invite',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'inviteResponse',
             name: 'Invite Response',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'requestInviteResponse',
             name: 'Request Invite Response',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'boop',
             name: 'Boop',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'friendRequest',
@@ -98,12 +114,12 @@ function feedFiltersOptions() {
         {
             key: 'DisplayName',
             name: 'Display Name Change',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'TrustLevel',
             name: 'Trust Level Change',
-            options: getOptions(['Off', 'VIP', 'Friends'])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP'])
         },
         {
             key: 'groupChange',
@@ -183,27 +199,57 @@ function feedFiltersOptions() {
         {
             key: 'BlockedOnPlayerJoined',
             name: 'Blocked Player Joins',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'BlockedOnPlayerLeft',
             name: 'Blocked Player Leaves',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'MutedOnPlayerJoined',
             name: 'Muted Player Joins',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'MutedOnPlayerLeft',
             name: 'Muted Player Leaves',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'AvatarChange',
             name: 'Lobby Avatar Change',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         }
     ];
 
@@ -211,12 +257,24 @@ function feedFiltersOptions() {
         {
             key: 'PortalSpawn',
             name: 'Portal Spawn',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         {
             key: 'ChatBoxMessage',
             name: 'Lobby ChatBox Message',
-            options: getOptions(['Off', 'VIP', 'Friends', 'Everyone'])
+            options: getOptions([
+                'Off',
+                'VIP',
+                'Friends',
+                'FriendsAndVIP',
+                'Everyone'
+            ])
         },
         { key: 'Blocked', name: 'Blocked', options: getOptions(['Off', 'On']) },
         {
@@ -333,4 +391,11 @@ const sharedFeedFiltersDefaults = {
     }
 };
 
-export { feedFiltersOptions, sharedFeedFiltersDefaults };
+/**
+ * Marker prefixed to notifications about a locally favorited (VIP) user, so
+ * they can be told apart when a filter is set to a wider audience such as
+ * 'Friends' or 'Everyone'.
+ */
+const VIP_MARKER = '★';
+
+export { feedFiltersOptions, sharedFeedFiltersDefaults, VIP_MARKER };

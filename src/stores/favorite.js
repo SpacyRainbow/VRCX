@@ -70,6 +70,10 @@ export const useFavoriteStore = defineStore('Favorite', () => {
 
     const localFriendFavorites = reactive({});
 
+    // userId -> last known display name, persisted. Covers non-friend local
+    // favorites, who are not in cachedUsers until something fetches them.
+    const localFavoriteDisplayNames = reactive(new Map());
+
     const selectedFavoriteFriends = ref([]);
     const selectedFavoriteWorlds = ref([]);
     const selectedFavoriteAvatars = ref([]);
@@ -750,6 +754,7 @@ export const useFavoriteStore = defineStore('Favorite', () => {
 
         localWorldFavoriteGroups,
         localFriendFavorites,
+        localFavoriteDisplayNames,
         localFriendFavoriteGroups,
 
         localFriendFavGroupLength,
