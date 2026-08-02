@@ -204,6 +204,14 @@ const database = {
         await sqliteService.executeNonQuery(
             `CREATE TABLE IF NOT EXISTS favorite_friend (id INTEGER PRIMARY KEY, created_at TEXT, user_id TEXT, group_name TEXT)`
         );
+        // Last known display name for local favorites. Local favorites can be
+        // non-friends, who are absent from cachedUsers at startup and get no
+        // display name updates over the friend websocket. This lets the
+        // favorites list render a name before the API responds, and gives us a
+        // baseline to detect name changes against.
+        await sqliteService.executeNonQuery(
+            `CREATE TABLE IF NOT EXISTS favorite_friend_display_name (user_id TEXT PRIMARY KEY, display_name TEXT, updated_at TEXT)`
+        );
         await sqliteService.executeNonQuery(
             `CREATE TABLE IF NOT EXISTS memos (user_id TEXT PRIMARY KEY, edited_at TEXT, memo TEXT)`
         );

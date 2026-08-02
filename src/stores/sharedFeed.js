@@ -39,9 +39,11 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
                 break;
             }
             const isFavorite = friendStore.localFavoriteFriends.has(ref.id);
+            const isFriend = friendStore.friends.has(ref.id);
             if (
                 locationStore.lastLocation.playerList.has(ref.id) ||
-                (wristFilter === 'VIP' && !isFavorite)
+                (wristFilter === 'VIP' && !isFavorite) ||
+                (wristFilter === 'FriendsAndVIP' && !isFavorite && !isFriend)
             ) {
                 continue;
             }
@@ -123,6 +125,15 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
         const friendsFilters = Object.keys(wristFilter).filter(
             (key) => wristFilter[key] === 'Friends'
         );
+        // 'FriendsAndVIP' is the union of both, so it gets its own combined
+        // user list rather than being added to the two lists above — that
+        // would emit a duplicate row for anyone who is both.
+        const friendsAndVipList = Array.from(
+            new Set([...vipList, ...friendList])
+        );
+        const friendsAndVipFilters = Object.keys(wristFilter).filter(
+            (key) => wristFilter[key] === 'FriendsAndVIP'
+        );
         const everyoneFilters = Object.keys(wristFilter).filter(
             (key) =>
                 wristFilter[key] === 'On' || wristFilter[key] === 'Everyone'
@@ -143,6 +154,14 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
             );
             newFeed = newFeed.concat(vipFeedRows);
         }
+        if (friendsAndVipFilters.length) {
+            const friendsAndVipFeedRows = await database.lookupFeedDatabase(
+                friendsAndVipFilters,
+                friendsAndVipList,
+                maxEntries
+            );
+            newFeed = newFeed.concat(friendsAndVipFeedRows);
+        }
         if (everyoneAndFriendsFilters.length) {
             const friendsFeedRows = await database.lookupFeedDatabase(
                 everyoneAndFriendsFilters,
@@ -160,6 +179,15 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
                 maxEntries
             );
             newFeed = newFeed.concat(vipGameLogRows);
+        }
+        if (friendsAndVipFilters.length) {
+            const friendsAndVipGameLogRows =
+                await database.lookupGameLogDatabase(
+                    friendsAndVipFilters,
+                    friendsAndVipList,
+                    maxEntries
+                );
+            newFeed = newFeed.concat(friendsAndVipGameLogRows);
         }
         if (friendsFilters.length) {
             const friendsGameLogRows = await database.lookupGameLogDatabase(
@@ -188,6 +216,16 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
                     maxEntries
                 );
             newFeed = newFeed.concat(vipNotificationRows);
+        }
+        if (friendsAndVipFilters.length) {
+            const friendsAndVipNotificationRows =
+                await database.lookupNotificationDatabase(
+                    '',
+                    friendsAndVipFilters,
+                    friendsAndVipList,
+                    maxEntries
+                );
+            newFeed = newFeed.concat(friendsAndVipNotificationRows);
         }
         if (everyoneAndFriendsFilters.length) {
             const friendsNotificationRows =
@@ -336,7 +374,9 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
             (wristFilter[ctx.type] === 'On' ||
                 wristFilter[ctx.type] === 'Everyone' ||
                 (wristFilter[ctx.type] === 'Friends' && isFriend) ||
-                (wristFilter[ctx.type] === 'VIP' && isFavorite))
+                (wristFilter[ctx.type] === 'VIP' && isFavorite) ||
+                (wristFilter[ctx.type] === 'FriendsAndVIP' &&
+                    (isFriend || isFavorite)))
         ) {
             addToSharedFeed({
                 ...ctx,
@@ -386,7 +426,9 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
                 wristFilter[type] &&
                 (wristFilter[type] === 'Everyone' ||
                     (wristFilter[type] === 'Friends' && ctx.isFriend) ||
-                    (wristFilter[type] === 'VIP' && ctx.isFavorite))
+                    (wristFilter[type] === 'VIP' && ctx.isFavorite) ||
+                    (wristFilter[type] === 'FriendsAndVIP' &&
+                        (ctx.isFriend || ctx.isFavorite)))
             ) {
                 addToSharedFeed(entry);
             }

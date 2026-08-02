@@ -52,6 +52,46 @@ const friendFavorites = {
             data.push(row);
         }, 'SELECT * FROM favorite_friend');
         return data;
+    },
+
+    /**
+     * initTables() only runs behind a database version bump, so an existing
+     * install would never get this table. It is cheap and idempotent, so
+     * ensure it on load instead of burning a migration version on it.
+     * @returns {Promise<void>}
+     */
+    async initFavoriteDisplayNameTable() {
+        await sqliteService.executeNonQuery(
+            `CREATE TABLE IF NOT EXISTS favorite_friend_display_name (user_id TEXT PRIMARY KEY, display_name TEXT, updated_at TEXT)`
+        );
+    },
+
+    setLocalFavoriteDisplayName(userId, displayName) {
+        sqliteService.executeNonQuery(
+            'INSERT OR REPLACE INTO favorite_friend_display_name (user_id, display_name, updated_at) VALUES (@user_id, @display_name, @updated_at)',
+            {
+                '@user_id': userId,
+                '@display_name': displayName,
+                '@updated_at': new Date().toJSON()
+            }
+        );
+    },
+
+    removeLocalFavoriteDisplayName(userId) {
+        sqliteService.executeNonQuery(
+            'DELETE FROM favorite_friend_display_name WHERE user_id = @user_id',
+            {
+                '@user_id': userId
+            }
+        );
+    },
+
+    async getLocalFavoriteDisplayNames() {
+        const data = new Map();
+        await sqliteService.execute((dbRow) => {
+            data.set(dbRow[0], dbRow[1]);
+        }, 'SELECT user_id, display_name FROM favorite_friend_display_name');
+        return data;
     }
 };
 

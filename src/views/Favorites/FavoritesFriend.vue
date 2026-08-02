@@ -410,6 +410,8 @@
     } = storeToRefs(favoriteStore);
     const { showFriendImportDialog, handleFavoriteGroup, localFriendFavGroupLength, newLocalFriendFavoriteGroup } =
         favoriteStore;
+    // Reactive Map, read directly off the store (no .value indirection).
+    const localFavoriteDisplayNames = favoriteStore.localFavoriteDisplayNames;
     const userStore = useUserStore();
     const { showUserDialog } = userStore;
     const { cachedUsers } = storeToRefs(userStore);
@@ -556,7 +558,9 @@
             return {
                 id: userId,
                 ref: ref || undefined,
-                name: ref?.displayName || userId
+                // Non-friends may not be cached yet (or may have been evicted),
+                // so fall back to the last name we persisted for them.
+                name: ref?.displayName || localFavoriteDisplayNames.get(userId) || userId
             };
         });
     });
