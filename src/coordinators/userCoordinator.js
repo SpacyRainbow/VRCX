@@ -24,7 +24,10 @@ import { database } from '../services/database';
 import { patchUserFromEvent } from '../queries';
 import { watchState } from '../services/watchState';
 import { applyAvatar, showAvatarDialog } from './avatarCoordinator';
-import { applyFavorite } from './favoriteCoordinator';
+import {
+    applyFavorite,
+    checkLocalFavoriteDisplayName
+} from './favoriteCoordinator';
 import {
     runAvatarSwapFlow,
     runFirstLoginFlow,
@@ -203,7 +206,9 @@ export function applyUser(json) {
         const { deletedCount } = evictMapCache(
             cachedUsers,
             friendStore.friends.size + 300,
-            (_value, key) => friendStore.friends.has(key),
+            (_value, key) =>
+                friendStore.friends.has(key) ||
+                friendStore.localFavoriteFriends.has(key),
             { logLabel: 'User cache cleanup' }
         );
         if (deletedCount > 0) {
@@ -233,6 +238,9 @@ export function applyUser(json) {
         hasPropChanged = _hasPropChanged;
         changedProps = _changedProps;
     }
+    // Non-friend local favorites get no friend websocket updates, so this is
+    // the only point at which we see their current display name.
+    checkLocalFavoriteDisplayName(ref.id, ref.displayName);
     ref.$moderations = moderationStore.getUserModerations(ref.id);
     ref.$isVRCPlus = ref.tags.includes('system_supporter');
     appearanceSettingsStore.applyUserTrustLevel(ref);

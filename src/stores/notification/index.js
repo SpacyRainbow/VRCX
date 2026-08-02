@@ -797,7 +797,9 @@ export const useNotificationStore = defineStore('Notification', () => {
             notyFilter[noty.type] &&
             (notyFilter[noty.type] === 'On' ||
                 notyFilter[noty.type] === 'Friends' ||
-                (notyFilter[noty.type] === 'VIP' && noty.isFavorite))
+                (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
+                (notyFilter[noty.type] === 'FriendsAndVIP' &&
+                    (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }
@@ -937,7 +939,9 @@ export const useNotificationStore = defineStore('Notification', () => {
                 displayName = nickName;
             }
         }
-        const msg = getNotificationMessage(noty, message, displayName);
+        const msg = getNotificationMessage(noty, message, displayName, {
+            vipMarker: 'speech'
+        });
         if (msg) {
             notificationsSettingsStore.speak(toNotificationText(msg.title, msg.body, noty.type));
         }
@@ -1042,7 +1046,9 @@ export const useNotificationStore = defineStore('Notification', () => {
             (notyFilter[noty.type] === 'On' ||
                 notyFilter[noty.type] === 'Everyone' ||
                 (notyFilter[noty.type] === 'Friends' && noty.isFriend) ||
-                (notyFilter[noty.type] === 'VIP' && noty.isFavorite))
+                (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
+                (notyFilter[noty.type] === 'FriendsAndVIP' &&
+                    (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }
@@ -1067,7 +1073,9 @@ export const useNotificationStore = defineStore('Notification', () => {
             notyFilter[noty.type] &&
             (notyFilter[noty.type] === 'Everyone' ||
                 (notyFilter[noty.type] === 'Friends' && noty.isFriend) ||
-                (notyFilter[noty.type] === 'VIP' && noty.isFavorite))
+                (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
+                (notyFilter[noty.type] === 'FriendsAndVIP' &&
+                    (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }
@@ -1087,7 +1095,9 @@ export const useNotificationStore = defineStore('Notification', () => {
             notyFilter[noty.type] &&
             (notyFilter[noty.type] === 'On' ||
                 notyFilter[noty.type] === 'Friends' ||
-                (notyFilter[noty.type] === 'VIP' && noty.isFavorite))
+                (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
+                (notyFilter[noty.type] === 'FriendsAndVIP' &&
+                    (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }

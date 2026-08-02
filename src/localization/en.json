@@ -2595,6 +2595,7 @@
             "off": "Off",
             "favorite": "Favorites",
             "friends": "Friends",
+            "friends_and_favorite": "Friends+Favs",
             "everyone": "Everyone",
             "reset": "Reset",
             "close": "Close"
