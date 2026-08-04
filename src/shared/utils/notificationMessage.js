@@ -1,5 +1,28 @@
 import { displayLocation } from './locationParser';
 import { i18n } from '../../plugins/i18n';
+import { VIP_MARKER } from '../constants/feedFilters';
+
+/**
+ * Prefixes a VIP marker onto the title when the notification is about a
+ * locally favorited user.
+ * @param {{ title: string, body: string } | null} result
+ * @param {object} noty
+ * @param {'symbol' | 'speech' | 'none'} style - 'symbol' for on-screen text,
+ *   'speech' for TTS (a spoken word instead of an unpronounceable glyph).
+ * @returns {{ title: string, body: string } | null}
+ */
+function applyVipMarker(result, noty, style) {
+    if (!result?.title || !noty.isFavorite || style === 'none') {
+        return result;
+    }
+    // TTS gets a spoken word (the glyph is unpronounceable), with a comma so
+    // it reads as "Favorites, Someone has joined" rather than running together
+    const prefix =
+        style === 'speech'
+            ? `${i18n.global.t('dialog.shared_feed_filters.favorite')},`
+            : VIP_MARKER;
+    return { ...result, title: `${prefix} ${result.title}` };
+}
 
 /**
  * Extracts the notification title and body from a notification object.
@@ -9,9 +32,29 @@ import { i18n } from '../../plugins/i18n';
  * @param {string} message - Pre-built invite/request message string
  * @param {string} [displayNameOverride] - Optional override for the display
  *   name used in the title (e.g. a nickname from user memo for TTS).
+ * @param {{ vipMarker?: 'symbol' | 'speech' | 'none' }} [options]
  * @returns {{ title: string, body: string } | null}
  */
-export function getNotificationMessage(noty, message, displayNameOverride) {
+export function getNotificationMessage(
+    noty,
+    message,
+    displayNameOverride,
+    options
+) {
+    return applyVipMarker(
+        buildNotificationMessage(noty, message, displayNameOverride),
+        noty,
+        options?.vipMarker ?? 'symbol'
+    );
+}
+
+/**
+ * @param {object} noty
+ * @param {string} message
+ * @param {string} [displayNameOverride]
+ * @returns {{ title: string, body: string } | null}
+ */
+function buildNotificationMessage(noty, message, displayNameOverride) {
     const name = displayNameOverride || noty.displayName;
     const sender = displayNameOverride || noty.senderUsername;
     const t = i18n.global.t;

@@ -189,6 +189,10 @@ body {
     padding: 16px 16px 0 22px;
 }
 
+.noty-vip {
+    color: #ffd75e;
+}
+
 .noty-img {
     height: 84px;
     float: left;
