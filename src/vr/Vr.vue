@@ -1505,6 +1505,7 @@
     import { escapeTag, escapeTagRecursive } from '../shared/utils/base/string';
     import { changeHtmlLangAttribute } from '../shared/utils/base/ui';
     import { displayLocation } from '../shared/utils/location';
+    import { VIP_MARKER } from '../shared/constants/feedFilters';
     import { loadLocalizedStrings } from '../plugins/i18n';
     import { removeFromArray } from '../shared/utils/base/array';
     import { timeToText } from '../shared/utils/base/format';
@@ -2064,6 +2065,11 @@
                 break;
         }
         if (text) {
+            if (noty.isFavorite) {
+                // mark VIPs so they stand out when a filter is set to a wider
+                // audience such as "Friends" or "Everyone"
+                text = `<span class="noty-vip">${VIP_MARKER}</span> ${text}`;
+            }
             new Noty({
                 type: 'alert',
                 theme: vrState.config.notificationTheme,
