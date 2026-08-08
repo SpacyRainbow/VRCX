@@ -544,10 +544,15 @@ export const useAuthStore = defineStore('Auth', () => {
                 throw err;
             }
         } catch (err) {
+            // VRChat returns this same generic message for a genuinely wrong
+            // password, for a banned account, and for a rate-limited IP, and a
+            // passwordless (cookie) login gets the same bare 401 when banned as
+            // when its session expired. Warn, but never delete the saved login:
+            // a single ban or rate limit used to silently wipe every account the
+            // user clicked. The manual remove button still deletes.
             const sessionExpired = !loginParams.password && err.status === 401;
-            if (sessionExpired || err.message.includes('Invalid Username/Email or Password')) {
+            if (sessionExpired || err.message?.includes('Invalid Username/Email or Password')) {
                 toast.error(t('message.auth.saved_credentials_invalid'));
-                await deleteSavedLogin(user.user.id);
             }
             throw err;
         } finally {
