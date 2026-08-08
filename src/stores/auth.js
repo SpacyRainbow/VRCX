@@ -642,9 +642,12 @@ export const useAuthStore = defineStore('Auth', () => {
                 throw err;
             }
         } catch (err) {
-            if (err.message.includes('Invalid Username/Email or Password')) {
+            // VRChat returns this same generic message for a genuinely wrong
+            // password, for a banned account, and for a rate-limited IP. Warn,
+            // but never delete the saved login: a single ban or rate limit used
+            // to silently wipe every account the user clicked.
+            if (err.message?.includes('Invalid Username/Email or Password')) {
                 toast.error(t('message.auth.saved_credentials_invalid'));
-                await deleteSavedLogin(user.user.id);
             }
             throw err;
         } finally {
