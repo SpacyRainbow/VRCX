@@ -16,3 +16,6 @@ AGENTS.md
 AI_GUIDE.md
 CLAUDE.md
 coverage/
+
+# Local: never let the updater replace this self-built checkout
+.no-updater
