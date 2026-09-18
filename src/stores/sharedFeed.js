@@ -110,21 +110,13 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
         const friendList = Array.from(friendStore.friends.keys());
 
         // Filters
-        const vipFilters = Object.keys(wristFilter).filter(
-            (key) => wristFilter[key] === 'VIP'
-        );
-        const friendsFilters = Object.keys(wristFilter).filter(
-            (key) => wristFilter[key] === 'Friends'
-        );
+        const vipFilters = Object.keys(wristFilter).filter((key) => wristFilter[key] === 'VIP');
+        const friendsFilters = Object.keys(wristFilter).filter((key) => wristFilter[key] === 'Friends');
         // 'FriendsAndVIP' is the union of both, so it gets its own combined
         // user list rather than being added to the two lists above — that
         // would emit a duplicate row for anyone who is both.
-        const friendsAndVipList = Array.from(
-            new Set([...vipList, ...friendList])
-        );
-        const friendsAndVipFilters = Object.keys(wristFilter).filter(
-            (key) => wristFilter[key] === 'FriendsAndVIP'
-        );
+        const friendsAndVipList = Array.from(new Set([...vipList, ...friendList]));
+        const friendsAndVipFilters = Object.keys(wristFilter).filter((key) => wristFilter[key] === 'FriendsAndVIP');
         const everyoneFilters = Object.keys(wristFilter).filter(
             (key) => wristFilter[key] === 'On' || wristFilter[key] === 'Everyone'
         );
@@ -156,12 +148,11 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
             newFeed = newFeed.concat(vipGameLogRows);
         }
         if (friendsAndVipFilters.length) {
-            const friendsAndVipGameLogRows =
-                await database.lookupGameLogDatabase(
-                    friendsAndVipFilters,
-                    friendsAndVipList,
-                    maxEntries
-                );
+            const friendsAndVipGameLogRows = await database.lookupGameLogDatabase(
+                friendsAndVipFilters,
+                friendsAndVipList,
+                maxEntries
+            );
             newFeed = newFeed.concat(friendsAndVipGameLogRows);
         }
         if (friendsFilters.length) {
@@ -179,13 +170,12 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
             newFeed = newFeed.concat(vipNotificationRows);
         }
         if (friendsAndVipFilters.length) {
-            const friendsAndVipNotificationRows =
-                await database.lookupNotificationDatabase(
-                    '',
-                    friendsAndVipFilters,
-                    friendsAndVipList,
-                    maxEntries
-                );
+            const friendsAndVipNotificationRows = await database.lookupNotificationDatabase(
+                '',
+                friendsAndVipFilters,
+                friendsAndVipList,
+                maxEntries
+            );
             newFeed = newFeed.concat(friendsAndVipNotificationRows);
         }
         if (everyoneAndFriendsFilters.length) {
@@ -324,8 +314,7 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
                 wristFilter[ctx.type] === 'Everyone' ||
                 (wristFilter[ctx.type] === 'Friends' && isFriend) ||
                 (wristFilter[ctx.type] === 'VIP' && isFavorite) ||
-                (wristFilter[ctx.type] === 'FriendsAndVIP' &&
-                    (isFriend || isFavorite)))
+                (wristFilter[ctx.type] === 'FriendsAndVIP' && (isFriend || isFavorite)))
         ) {
             addToSharedFeed({
                 ...ctx,
@@ -376,8 +365,7 @@ export const useSharedFeedStore = defineStore('SharedFeed', () => {
                 (wristFilter[type] === 'Everyone' ||
                     (wristFilter[type] === 'Friends' && ctx.isFriend) ||
                     (wristFilter[type] === 'VIP' && ctx.isFavorite) ||
-                    (wristFilter[type] === 'FriendsAndVIP' &&
-                        (ctx.isFriend || ctx.isFavorite)))
+                    (wristFilter[type] === 'FriendsAndVIP' && (ctx.isFriend || ctx.isFavorite)))
             ) {
                 addToSharedFeed(entry);
             }

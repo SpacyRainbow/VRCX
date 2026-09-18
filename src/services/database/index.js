@@ -166,7 +166,7 @@ const database = {
     /**
      * Creates game_session outside the versioned migration path.
      *
-     * initTables() only runs when databaseVersion is bumped, so an existing
+     * InitTables() only runs when databaseVersion is bumped, so an existing
      * database never sees a new table added there. Bumping that counter is not
      * an option either: it belongs to upstream, which is already on 17, and
      * marking a database with a number upstream also uses would make it skip

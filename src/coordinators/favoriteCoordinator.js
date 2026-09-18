@@ -10,12 +10,7 @@ import { useWorldStore } from '../stores/world';
 import { rebuildFavoriteSearchIndex } from './searchIndexCoordinator';
 import { applyWorld } from './worldCoordinator';
 import { runUpdateFriendFlow } from './friendPresenceCoordinator';
-import {
-    avatarRequest,
-    favoriteRequest,
-    queryRequest,
-    userRequest
-} from '../api';
+import { avatarRequest, favoriteRequest, queryRequest, userRequest } from '../api';
 import { useNotificationStore } from '../stores/notification';
 import { useSharedFeedStore } from '../stores/sharedFeed';
 import { database } from '../services/database';
@@ -1064,10 +1059,7 @@ export function removeLocalFriendFavorite(userId, group) {
         favoriteStore.localFavoriteDisplayNames.delete(userId);
         database.removeLocalFavoriteDisplayName(userId);
     }
-    if (
-        favoriteStore.favoriteDialog.visible &&
-        favoriteStore.favoriteDialog.objectId === userId
-    ) {
+    if (favoriteStore.favoriteDialog.visible && favoriteStore.favoriteDialog.objectId === userId) {
         favoriteStore.updateFavoriteDialog(userId);
     }
     const userDialog = userStore.userDialog;
@@ -1145,6 +1137,7 @@ export async function getLocalFriendFavorites() {
  * renaming (there is no friend websocket for them).
  *
  * Sequential with a delay: this runs at startup and the list is unbounded.
+ *
  * @returns {Promise<void>}
  */
 export async function refreshLocalFavoriteUsers() {
@@ -1181,6 +1174,7 @@ export async function refreshLocalFavoriteUsers() {
 /**
  * Compare a freshly seen display name against the stored one, recording it and
  * raising a notification when it has changed.
+ *
  * @param {string} userId
  * @param {string} displayName
  * @returns {void}
@@ -1200,8 +1194,7 @@ export function checkLocalFavoriteDisplayName(userId, displayName) {
     if (!friendStore.localFavoriteFriends.has(userId)) {
         return;
     }
-    const previousDisplayName =
-        favoriteStore.localFavoriteDisplayNames.get(userId);
+    const previousDisplayName = favoriteStore.localFavoriteDisplayNames.get(userId);
     if (previousDisplayName === displayName) {
         return;
     }

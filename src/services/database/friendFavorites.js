@@ -52,9 +52,10 @@ const friendFavorites = {
     },
 
     /**
-     * initTables() only runs behind a database version bump, so an existing
+     * InitTables() only runs behind a database version bump, so an existing
      * install would never get this table. It is cheap and idempotent, so
      * ensure it on load instead of burning a migration version on it.
+     *
      * @returns {Promise<void>}
      */
     async initFavoriteDisplayNameTable() {
@@ -75,12 +76,9 @@ const friendFavorites = {
     },
 
     removeLocalFavoriteDisplayName(userId) {
-        sqliteService.executeNonQuery(
-            'DELETE FROM favorite_friend_display_name WHERE user_id = @user_id',
-            {
-                '@user_id': userId
-            }
-        );
+        sqliteService.executeNonQuery('DELETE FROM favorite_friend_display_name WHERE user_id = @user_id', {
+            '@user_id': userId
+        });
     },
 
     async getLocalFavoriteDisplayNames() {
