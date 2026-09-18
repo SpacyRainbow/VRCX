@@ -8,6 +8,11 @@ vi.mock('../../../../stores', () => ({
     useUserStore: () => ({
         userDialog: ref({
             ref: { id: 'usr_2', $isModerator: false },
+            theme: {
+                buttonColor: 'var(--primary)',
+                iconColor: 'var(--muted-foreground)',
+                subtextColor: 'var(--muted-foreground)'
+            },
             isFriend: false,
             isFavorite: false,
             incomingRequest: false,
@@ -35,6 +40,9 @@ vi.mock('../../../ui/dropdown-menu', () => ({
     DropdownMenuTrigger: { template: '<div><slot /></div>' },
     DropdownMenuContent: { template: '<div><slot /></div>' },
     DropdownMenuSeparator: { template: '<hr />' },
+    DropdownMenuSub: { template: '<div><slot /></div>' },
+    DropdownMenuSubTrigger: { template: '<div><slot /></div>' },
+    DropdownMenuSubContent: { template: '<div><slot /></div>' },
     DropdownMenuShortcut: { template: '<span><slot /></span>' },
     DropdownMenuItem: {
         emits: ['click'],
@@ -50,30 +58,18 @@ vi.mock('@/components/ui/button', () => ({
 vi.mock('../../../ui/tooltip', () => ({
     TooltipWrapper: { template: '<div><slot /></div>' }
 }));
-vi.mock('lucide-vue-next', () => ({
-    Check: { template: '<i />' },
-    CheckCircle: { template: '<i />' },
-    Clock: { template: '<i />' },
-    Flag: { template: '<i />' },
-    LineChart: { template: '<i />' },
-    Mail: { template: '<i />' },
-    MessageCircle: { template: '<i />' },
-    MessageSquare: { template: '<i />' },
-    Mic: { template: '<i />' },
-    MoreHorizontal: { template: '<i />' },
-    MousePointer: { template: '<i />' },
-    Pencil: { template: '<i />' },
-    Plus: { template: '<i />' },
-    RefreshCw: { template: '<i />' },
-    Settings: { template: '<i />' },
-    Share2: { template: '<i />' },
-    Star: { template: '<i />' },
-    Trash2: { template: '<i />' },
-    User: { template: '<i />' },
-    VolumeX: { template: '<i />' },
-    X: { template: '<i />' },
-    XCircle: { template: '<i />' }
-}));
+vi.mock('lucide-vue-next', () => {
+    // Every export is a stub icon, so an icon newly imported upstream does not
+    // fail this file with "No <Name> export is defined on the mock".
+    const icon = { template: '<i />' };
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (t, k) => (k in t ? t[k] : icon),
+            has: () => true
+        }
+    );
+});
 
 import UserActionDropdown from '../UserActionDropdown.vue';
 
