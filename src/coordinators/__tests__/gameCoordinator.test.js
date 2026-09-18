@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     userStore: {
@@ -41,7 +41,11 @@ const mocks = vi.hoisted(() => ({
         setString: vi.fn().mockResolvedValue(undefined)
     },
     addAvatarWearTime: vi.fn(),
-    runLastLocationResetFlow: vi.fn()
+    runLastLocationResetFlow: vi.fn(),
+    database: {
+        addGameSession: vi.fn(),
+        endGameSession: vi.fn()
+    }
 }));
 
 vi.mock('vue-sonner', () => ({
@@ -59,6 +63,7 @@ vi.mock('../../services/database', () => ({
         {
             get: (_target, prop) => {
                 if (prop === '__esModule') return false;
+                if (prop in mocks.database) return mocks.database[prop];
                 return vi.fn().mockResolvedValue(null);
             }
         }
@@ -95,7 +100,11 @@ vi.mock('../../stores/launch', () => ({
 
 vi.mock('../../stores/location', () => ({
     useLocationStore: () => ({
-        lastLocation: { location: '', playerList: { size: 0 } }
+        lastLocation: {
+            location: 'wrld_test:1234',
+            name: 'Test World',
+            playerList: { size: 0 }
+        }
     })
 }));
 
@@ -163,5 +172,79 @@ describe('runGameRunningChangedFlow', () => {
         expect(mocks.gameStore.setLastSession).not.toHaveBeenCalled();
         expect(mocks.configRepository.setString).not.toHaveBeenCalledWith('VRCX_lastGameSessionMs', expect.any(String));
         expect(mocks.configRepository.setString).not.toHaveBeenCalledWith('VRCX_lastGameOfflineAt', expect.any(String));
+    });
+});
+
+describe('runGameRunningChangedFlow game_session recording', () => {
+    const realAppApi = globalThis.AppApi;
+    const noopAsync = () => Promise.resolve('');
+
+    // Controls one AppApi method while leaving every other member working,
+    // since the flow touches several.
+    function stubGracefulClose(impl) {
+        globalThis.AppApi = new Proxy(
+            {},
+            {
+                get: (_target, prop) =>
+                    prop === 'VrcClosedGracefully' ? impl : noopAsync
+            }
+        );
+    }
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.userStore.currentUser.$online_for = 1000;
+    });
+
+    afterEach(() => {
+        globalThis.AppApi = realAppApi;
+    });
+
+    test('opens a session row when the game starts', async () => {
+        await runGameRunningChangedFlow(true);
+
+        expect(mocks.database.addGameSession).toHaveBeenCalledWith(
+            expect.objectContaining({ platform: 'windows' })
+        );
+        expect(mocks.database.endGameSession).not.toHaveBeenCalled();
+    });
+
+    test('records closed_gracefully = 1 when VRChat logged an application quit', async () => {
+        stubGracefulClose(() => Promise.resolve(true));
+
+        await runGameRunningChangedFlow(false);
+
+        expect(mocks.database.endGameSession).toHaveBeenCalledWith(
+            expect.objectContaining({
+                closed_gracefully: 1,
+                last_location: 'wrld_test:1234',
+                last_world_name: 'Test World',
+                platform: 'windows'
+            })
+        );
+    });
+
+    // The case the whole feature exists for.
+    test('records closed_gracefully = 0 when no quit was logged', async () => {
+        stubGracefulClose(() => Promise.resolve(false));
+
+        await runGameRunningChangedFlow(false);
+
+        expect(mocks.database.endGameSession).toHaveBeenCalledWith(
+            expect.objectContaining({ closed_gracefully: 0 })
+        );
+    });
+
+    // A failed probe must not silently drop the session row; null records
+    // "not observed", which is distinct from "did not close gracefully".
+    test('still records the session when the graceful-close probe fails', async () => {
+        stubGracefulClose(() => Promise.reject(new Error('ipc down')));
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        await runGameRunningChangedFlow(false);
+
+        expect(mocks.database.endGameSession).toHaveBeenCalledWith(
+            expect.objectContaining({ closed_gracefully: null })
+        );
     });
 });

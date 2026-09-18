@@ -35,8 +35,15 @@ export async function runGameRunningChangedFlow(isGameRunning) {
     const vrStore = useVrStore();
     const gameStore = useGameStore();
 
+    const locationStore = useLocationStore();
+    const sessionPlatform = LINUX ? 'linux' : 'windows';
+
     if (isGameRunning) {
         userStore.markCurrentUserGameStarted();
+        database.addGameSession({
+            started_at: new Date().toJSON(),
+            platform: sessionPlatform
+        });
     } else {
         await configRepository.setBool('isGameNoVR', gameStore.isGameNoVR);
         // persist last session data before markCurrentUserGameStopped resets $online_for
@@ -51,6 +58,25 @@ export async function runGameRunningChangedFlow(isGameRunning) {
                 configRepository.setString('VRCX_lastGameOfflineAt', String(offlineAt))
             ]);
         }
+        // Record what was observed about this run, not a verdict on it.
+        // VrcClosedGracefully is LogWatcher's own flag: true once VRChat logged
+        // an application-quit line, reset on the next world join. Read it here,
+        // while lastLocation still holds where the session actually ended.
+        let closedGracefully = null;
+        try {
+            closedGracefully = (await AppApi.VrcClosedGracefully()) ? 1 : 0;
+        } catch (err) {
+            console.error('failed to read VrcClosedGracefully', err);
+        }
+        database.endGameSession({
+            ended_at: new Date(offlineAt).toJSON(),
+            closed_gracefully: closedGracefully,
+            last_location: locationStore.lastLocation.location,
+            last_world_name: locationStore.lastLocation.name,
+            steam_exit_code: null,
+            platform: sessionPlatform
+        });
+
         userStore.markCurrentUserGameStopped();
         instanceStore.removeAllQueuedInstances();
         runAutoVRChatCacheManagementFlow();
