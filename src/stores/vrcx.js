@@ -161,6 +161,8 @@ export const useVrcxStore = defineStore('Vrcx', () => {
             }
             database.setSearchTableSize(searchLimit.value);
 
+            await database.initGameSessionTable();
+
             refreshCustomScript();
             databaseReadyForAutoLogin.value = true;
         } finally {

@@ -230,6 +230,82 @@ const gameLog = {
         return rowId ? { ...entry, rowId } : undefined;
     },
 
+    // game_session records observations about each VRChat run, never a verdict.
+    // "Crashed" is not stored: it is derived later from a row that has an
+    // ended_at but no quit_logged_at. Keeping the raw observations means a
+    // better rule can be applied retroactively instead of rewriting history.
+
+    addGameSession(entry) {
+        sqliteService.executeNonQuery(
+            `INSERT OR IGNORE INTO game_session (started_at, platform, source) VALUES (@started_at, @platform, @source)`,
+            {
+                '@started_at': entry.started_at,
+                '@platform': entry.platform,
+                '@source': entry.source || 'live'
+            }
+        );
+    },
+
+    /**
+     * Records VRChat's own application-quit marker against the newest open
+     * session. Absence of this is the signal we care about, so it must be
+     * written even when the game process has already gone.
+     */
+    setGameSessionQuit(entry) {
+        sqliteService.executeNonQuery(
+            `UPDATE game_session SET quit_logged_at = @quit_logged_at, quit_variant = @quit_variant WHERE id = (SELECT id FROM game_session WHERE platform = @platform AND ended_at IS NULL ORDER BY id DESC LIMIT 1)`,
+            {
+                '@quit_logged_at': entry.quit_logged_at,
+                '@quit_variant': entry.quit_variant,
+                '@platform': entry.platform
+            }
+        );
+    },
+
+    /**
+     * Closes the newest open session. A row left open means VRCX itself stopped
+     * before the game did — that is a real observation, so it is left as-is
+     * rather than given a fabricated end time.
+     */
+    endGameSession(entry) {
+        sqliteService.executeNonQuery(
+            `UPDATE game_session SET ended_at = @ended_at, closed_gracefully = @closed_gracefully, last_location = @last_location, last_world_name = @last_world_name, steam_exit_code = @steam_exit_code WHERE id = (SELECT id FROM game_session WHERE platform = @platform AND ended_at IS NULL ORDER BY id DESC LIMIT 1)`,
+            {
+                '@ended_at': entry.ended_at,
+                '@closed_gracefully': entry.closed_gracefully,
+                '@last_location': entry.last_location,
+                '@last_world_name': entry.last_world_name,
+                '@steam_exit_code': entry.steam_exit_code,
+                '@platform': entry.platform
+            }
+        );
+    },
+
+    async getGameSessions(limit) {
+        const sessions = [];
+        await sqliteService.execute(
+            (row) => {
+                sessions.push({
+                    started_at: row[0],
+                    ended_at: row[1],
+                    closed_gracefully: row[2],
+                    quit_logged_at: row[3],
+                    quit_variant: row[4],
+                    last_location: row[5],
+                    last_world_name: row[6],
+                    platform: row[7],
+                    steam_exit_code: row[8],
+                    source: row[9]
+                });
+            },
+            `SELECT started_at, ended_at, closed_gracefully, quit_logged_at, quit_variant, last_location, last_world_name, platform, steam_exit_code, source FROM game_session ORDER BY id DESC LIMIT @limit`,
+            {
+                '@limit': limit || 100
+            }
+        );
+        return sessions;
+    },
+
     async getLastVisit(worldId, currentWorldMatch) {
         var count = currentWorldMatch ? 2 : 1;
         var ref = {

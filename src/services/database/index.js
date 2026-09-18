@@ -163,6 +163,22 @@ const database = {
         );
     },
 
+    /**
+     * Creates game_session outside the versioned migration path.
+     *
+     * initTables() only runs when databaseVersion is bumped, so an existing
+     * database never sees a new table added there. Bumping that counter is not
+     * an option either: it belongs to upstream, which is already on 17, and
+     * marking a database with a number upstream also uses would make it skip
+     * upstream's own migration for that version. This is idempotent and cheap,
+     * so it just runs on every launch.
+     */
+    async initGameSessionTable() {
+        await sqliteService.executeNonQuery(
+            `CREATE TABLE IF NOT EXISTS game_session (id INTEGER PRIMARY KEY, started_at TEXT, ended_at TEXT, closed_gracefully INTEGER, quit_logged_at TEXT, quit_variant TEXT, last_location TEXT, last_world_name TEXT, platform TEXT, steam_exit_code INTEGER, source TEXT, UNIQUE(started_at, platform))`
+        );
+    },
+
     async initTables() {
         await sqliteService.executeNonQuery(
             `CREATE TABLE IF NOT EXISTS gamelog_location (id INTEGER PRIMARY KEY, created_at TEXT, location TEXT, world_id TEXT, world_name TEXT, time INTEGER, group_name TEXT, UNIQUE(created_at, location))`
@@ -199,6 +215,9 @@ const database = {
         );
         await sqliteService.executeNonQuery(
             `CREATE TABLE IF NOT EXISTS gamelog_external (id INTEGER PRIMARY KEY, created_at TEXT, message TEXT, display_name TEXT, user_id TEXT, location TEXT, UNIQUE(created_at, message))`
+        );
+        await sqliteService.executeNonQuery(
+            `CREATE TABLE IF NOT EXISTS game_session (id INTEGER PRIMARY KEY, started_at TEXT, ended_at TEXT, closed_gracefully INTEGER, quit_logged_at TEXT, quit_variant TEXT, last_location TEXT, last_world_name TEXT, platform TEXT, steam_exit_code INTEGER, source TEXT, UNIQUE(started_at, platform))`
         );
         await sqliteService.executeNonQuery(
             `CREATE TABLE IF NOT EXISTS cache_avatar (id TEXT PRIMARY KEY, added_at TEXT, author_id TEXT, author_name TEXT, created_at TEXT, description TEXT, image_url TEXT, name TEXT, release_status TEXT, thumbnail_image_url TEXT, updated_at TEXT, version INTEGER)`
