@@ -728,8 +728,7 @@ export const useNotificationStore = defineStore('Notification', () => {
             (notyFilter[noty.type] === 'On' ||
                 notyFilter[noty.type] === 'Friends' ||
                 (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
-                (notyFilter[noty.type] === 'FriendsAndVIP' &&
-                    (noty.isFriend || noty.isFavorite)))
+                (notyFilter[noty.type] === 'FriendsAndVIP' && (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }
@@ -978,8 +977,7 @@ export const useNotificationStore = defineStore('Notification', () => {
                 notyFilter[noty.type] === 'Everyone' ||
                 (notyFilter[noty.type] === 'Friends' && noty.isFriend) ||
                 (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
-                (notyFilter[noty.type] === 'FriendsAndVIP' &&
-                    (noty.isFriend || noty.isFavorite)))
+                (notyFilter[noty.type] === 'FriendsAndVIP' && (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }
@@ -1005,8 +1003,7 @@ export const useNotificationStore = defineStore('Notification', () => {
             (notyFilter[noty.type] === 'Everyone' ||
                 (notyFilter[noty.type] === 'Friends' && noty.isFriend) ||
                 (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
-                (notyFilter[noty.type] === 'FriendsAndVIP' &&
-                    (noty.isFriend || noty.isFavorite)))
+                (notyFilter[noty.type] === 'FriendsAndVIP' && (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }
@@ -1027,8 +1024,7 @@ export const useNotificationStore = defineStore('Notification', () => {
             (notyFilter[noty.type] === 'On' ||
                 notyFilter[noty.type] === 'Friends' ||
                 (notyFilter[noty.type] === 'VIP' && noty.isFavorite) ||
-                (notyFilter[noty.type] === 'FriendsAndVIP' &&
-                    (noty.isFriend || noty.isFavorite)))
+                (notyFilter[noty.type] === 'FriendsAndVIP' && (noty.isFriend || noty.isFavorite)))
         ) {
             playNoty(noty);
         }

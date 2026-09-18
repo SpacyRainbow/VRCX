@@ -24,10 +24,7 @@ import { database } from '../services/database';
 import { patchUserFromEvent } from '../queries';
 import { watchState } from '../services/watchState';
 import { applyAvatar, showAvatarDialog } from './avatarCoordinator';
-import {
-    applyFavorite,
-    checkLocalFavoriteDisplayName
-} from './favoriteCoordinator';
+import { applyFavorite, checkLocalFavoriteDisplayName } from './favoriteCoordinator';
 import {
     runAvatarSwapFlow,
     runFirstLoginFlow,
@@ -115,9 +112,7 @@ export function applyUser(json) {
         const { deletedCount } = evictMapCache(
             cachedUsers,
             friendStore.friends.size + 300,
-            (_value, key) =>
-                friendStore.friends.has(key) ||
-                friendStore.localFavoriteFriends.has(key),
+            (_value, key) => friendStore.friends.has(key) || friendStore.localFavoriteFriends.has(key),
             { logLabel: 'User cache cleanup' }
         );
         if (deletedCount > 0) {

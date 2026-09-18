@@ -185,8 +185,7 @@ describe('runGameRunningChangedFlow game_session recording', () => {
         globalThis.AppApi = new Proxy(
             {},
             {
-                get: (_target, prop) =>
-                    prop === 'VrcClosedGracefully' ? impl : noopAsync
+                get: (_target, prop) => (prop === 'VrcClosedGracefully' ? impl : noopAsync)
             }
         );
     }
@@ -203,9 +202,7 @@ describe('runGameRunningChangedFlow game_session recording', () => {
     test('opens a session row when the game starts', async () => {
         await runGameRunningChangedFlow(true);
 
-        expect(mocks.database.addGameSession).toHaveBeenCalledWith(
-            expect.objectContaining({ platform: 'windows' })
-        );
+        expect(mocks.database.addGameSession).toHaveBeenCalledWith(expect.objectContaining({ platform: 'windows' }));
         expect(mocks.database.endGameSession).not.toHaveBeenCalled();
     });
 
@@ -230,9 +227,7 @@ describe('runGameRunningChangedFlow game_session recording', () => {
 
         await runGameRunningChangedFlow(false);
 
-        expect(mocks.database.endGameSession).toHaveBeenCalledWith(
-            expect.objectContaining({ closed_gracefully: 0 })
-        );
+        expect(mocks.database.endGameSession).toHaveBeenCalledWith(expect.objectContaining({ closed_gracefully: 0 }));
     });
 
     // A failed probe must not silently drop the session row; null records

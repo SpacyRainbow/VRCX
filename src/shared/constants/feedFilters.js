@@ -32,24 +32,12 @@ function feedFiltersOptions() {
         {
             key: 'OnPlayerJoined',
             name: 'OnPlayerJoined',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'OnPlayerLeft',
             name: 'OnPlayerLeft',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'Online',
@@ -199,57 +187,27 @@ function feedFiltersOptions() {
         {
             key: 'BlockedOnPlayerJoined',
             name: 'Blocked Player Joins',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'BlockedOnPlayerLeft',
             name: 'Blocked Player Leaves',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'MutedOnPlayerJoined',
             name: 'Muted Player Joins',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'MutedOnPlayerLeft',
             name: 'Muted Player Leaves',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'AvatarChange',
             name: 'Lobby Avatar Change',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         }
     ];
 
@@ -257,24 +215,12 @@ function feedFiltersOptions() {
         {
             key: 'PortalSpawn',
             name: 'Portal Spawn',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         {
             key: 'ChatBoxMessage',
             name: 'Lobby ChatBox Message',
-            options: getOptions([
-                'Off',
-                'VIP',
-                'Friends',
-                'FriendsAndVIP',
-                'Everyone'
-            ])
+            options: getOptions(['Off', 'VIP', 'Friends', 'FriendsAndVIP', 'Everyone'])
         },
         { key: 'Blocked', name: 'Blocked', options: getOptions(['Off', 'On']) },
         {
