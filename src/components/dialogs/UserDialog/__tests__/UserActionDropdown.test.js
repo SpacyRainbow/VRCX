@@ -4,6 +4,9 @@ import { ref } from 'vue';
 
 vi.mock('pinia', async (i) => ({ ...(await i()), storeToRefs: (s) => s }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k) => k }) }));
+// the component now imports invertHexColor; the real shared/utils pulls in the
+// websocket/store graph, which breaks in this isolated mount
+vi.mock('@/shared/utils', () => ({ invertHexColor: (c) => c }));
 vi.mock('../../../../stores', () => ({
     useUserStore: () => ({
         userDialog: ref({
